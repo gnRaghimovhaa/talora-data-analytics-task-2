@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="kpi.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="681"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="applications" custom_title="0" dock_id="1" table="4,12:mainapplications"/><dock_state state="000000ff00000000fd000000010000000200000245000002acfc0100000001fb000000160064006f0063006b00420072006f00770073006500310100000000000002450000011800ffffff000002450000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings/></tab_browse><tab_sql><sql name="SQL 1*">--schema cedveli
+
+CREATE TABLE applications (
+
+    application_id INTEGER PRIMARY KEY,
+
+    created_at DATE,
+
+    score INTEGER,
+
+    status TEXT
+
+);
+
+
+
+SELECT * FROM applications;
+
+
+
+
+
+--1den 100e qeder reqemler yaradan cedvelin yaradilmasi
+
+WITH RECURSIVE numbers(id) AS (
+
+    SELECT 1
+
+    UNION ALL
+
+    SELECT id +1
+
+    FROM numbers
+
+    WHERE id&lt;100
+
+)
+
+INSERT INTO applications (application_id, created_at, status, score)
+
+SELECT
+
+    id,
+
+    DATE('2026-11-01','+' || id || 'days'),
+
+    CASE
+
+        WHEN id%3=0 THEN 'approved'
+
+        WHEN id%3=1 THEN 'rejected'
+
+        ELSE 'pending'
+
+    END,
+
+    id%100
+
+FROM numbers;
+
+
+
+
+
+--KPI hesablamalari 
+
+--1. statuslara gore muraciet sayi
+
+SELECt status, COUNT(*) AS applcation_count
+
+FROM applications
+
+GROUP BY status;
+
+
+
+
+
+-- 1.1.muracietlerden qebul olanlarin faizi
+
+-- qebul faizini tapmaq ucun qebul alanlarin muraciet sayini 100 vurub umumi muraciet sayina bolluruk
+
+SELECT 
+
+COUNT(*) AS total_applications,
+
+COUNT(CASE WHEN status='approved' THEN 1 END) AS approved_count,
+
+COUNT(CASE WHEN status='approved' THEN 1 END) * 100 / COUNT(*) AS approval_rate
+
+FROM applications;
+
+
+
+
+
+
+
+-- 2.status bolgusu- her bir status novunun sayi
+
+SELECT status, COUNT(*) AS count
+
+FROM applications
+
+GROUP BY status;
+
+
+
+
+
+--3. orta bal hesablanmasi
+
+SELECT AVG(score) AS average_score
+
+FROM applications;
+
+
+
+
+
+--4. reddlerin faizi
+
+SELECT 
+
+COUNT(*) AS total_applications,
+
+SUM(status='rejected') AS rejected_count,
+
+SUM(status='rejected') * 100 / COUNT(*) AS rejected_rate
+
+FROM applications;
+
+
+
+
+
+-- 5.maksimal bal hesablanmasi
+
+SELECT MAX(score) AS highest_score
+
+FROM applications;
+
+
+
+
+
+</sql><current_tab id="0"/></tab_sql></sqlb_project>
